@@ -135,6 +135,9 @@ Guidelines:
 
 - AGENTS.md:   https://raw.githubusercontent.com/c2theg/ai/refs/heads/main/prompts/AGENTS.md
 - RESEARCH.md: https://raw.githubusercontent.com/c2theg/ai/refs/heads/main/prompts/RESEARCH.md
+- SOUL.md:     https://raw.githubusercontent.com/c2theg/ai/refs/heads/main/prompts/SOUL.md
+- DOCUMENTATION.md https://raw.githubusercontent.com/c2theg/ai/refs/heads/main/prompts/DOCUMENTATION.md
+
 
 How to use them:
 
@@ -219,12 +222,6 @@ Reply with:
 5. **Remote templates:** applied, merged, or fallback used.
 6. **Needs from you:** questions or approvals.
 7. **Suggested next step.**
-
-Download the following files and include them in the project:
-https://raw.githubusercontent.com/c2theg/ai/refs/heads/main/prompts/SOUL.md
-https://raw.githubusercontent.com/c2theg/ai/refs/heads/main/prompts/AGENTS.md
-https://raw.githubusercontent.com/c2theg/ai/refs/heads/main/prompts/RESEARCH.md
-https://raw.githubusercontent.com/c2theg/ai/refs/heads/main/prompts/DOCUMENTATION.md
 
 
 
