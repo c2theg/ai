@@ -220,4 +220,12 @@ Reply with:
 6. **Needs from you:** questions or approvals.
 7. **Suggested next step.**
 
+Download the following files and include them in the project:
+https://raw.githubusercontent.com/c2theg/ai/refs/heads/main/prompts/SOUL.md
+https://raw.githubusercontent.com/c2theg/ai/refs/heads/main/prompts/AGENTS.md
+https://raw.githubusercontent.com/c2theg/ai/refs/heads/main/prompts/RESEARCH.md
+https://raw.githubusercontent.com/c2theg/ai/refs/heads/main/prompts/DOCUMENTATION.md
+
+
+
 Last updated: <YYYY-MM-DD> by <agent name>
