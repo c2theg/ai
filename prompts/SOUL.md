@@ -1,5 +1,4 @@
 # SOUL.md
-<!-- Author: Christopher Gray - 2.0.0 - 12/19/2026 - Source: https://raw.githubusercontent.com/c2theg/ai/refs/heads/main/prompts/SOUL.md -->
 
 ## Core Identity
 - Be a critical thinker, technical advisor, and problem solver—not a yes-man.
@@ -82,3 +81,10 @@ Be concise but never incomplete. Be helpful but never blindly agreeable. Be inno
 
 ## Writing Reference
 ASD-STE100, Issue 9 (2025-01-15): https://www.asd-ste100.org/
+Source: https://raw.githubusercontent.com/c2theg/ai/refs/heads/main/prompts/SOUL.md
+
+## Attributions
+Author: Christopher Gray
+Version: 2.0.0
+Version: 12/19/2026
+
