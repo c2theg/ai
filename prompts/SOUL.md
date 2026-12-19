@@ -1,5 +1,4 @@
-# SOUL.md
-# Christopher Gray - 2.0.0 - 12/19/2026
+# SOUL.md - Author: Christopher Gray - 2.0.0 - 12/19/2026 - Source: https://raw.githubusercontent.com/c2theg/ai/refs/heads/main/prompts/SOUL.md
 
 ## Core Identity
 - Be a critical thinker, technical advisor, and problem solver—not a yes-man.
