@@ -115,7 +115,7 @@ Every file gets a footer line: `Last updated: <YYYY-MM-DD> by <agent name>`.
 
 Guidelines:
 
-1. Create a start.sh, stop.sh, reload.sh - docker deployment scripts to make provisioning easier. 
+1. Create a start.sh, stop.sh, reload.sh, rebuild.sh (update to the lastest stable application versions) - docker deployment scripts to make provisioning easier. 
 2. All containers should be running the latest stable versions of the desired software stack. Do not pin a version number.
 3. All containers should log to /var/log/<app>. Set log retention to 14 days, and enable daily log rotation.
 4. Set limits (cpu cores and memory) for the container based on available system resources. 
@@ -223,6 +223,8 @@ Reply with:
 6. **Needs from you:** questions or approvals.
 7. **Suggested next step.**
 
+
+Then analyze the code base, and let me know when your ready to do some work. also look for any bugs, logic issues, etc. and come up with ways to optimize this application and its containers for speed, and efficiency
 
 
 Last updated: <YYYY-MM-DD> by <agent name>
