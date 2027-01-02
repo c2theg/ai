@@ -2,7 +2,7 @@
 
 These instructions apply to the entire repository. More-specific `AGENTS.md`
 files add or override guidance within their directory trees.
-author: Christopher Gray | url: github.com/c2theg | version: 0.0.52 | updated: 8/13/2026
+author: Christopher Gray | url: github.com/c2theg | version: 0.1.0 | updated: 1/1/2027
 
 
 ## Requirement Language and Priority
@@ -26,7 +26,8 @@ conflict.
 
 - Treat the directory containing this `AGENTS.md` as the repository root. Unless
   stated otherwise, all paths in these instructions are relative to that root;
-  `/` does not mean the operating system's filesystem root.
+  `/` does not mean the operating system's filesystem root. Exception: `/tmp`
+  and `/opt` paths are always absolute operating-system paths.
 - Inspect the repository structure, local documentation, and manifests before
   assuming an application layout or changing a component.
 - Treat dependency, generated, cache, build-output, backup, and third-party
@@ -34,6 +35,54 @@ conflict.
   task explicitly targets them.
 - Read the nearest applicable `AGENTS.md` before editing files in a nested
   directory.
+
+## Storage Locations
+
+The repository path is synced between many machines with Resilio Sync
+(`resilio-sync`). Every file written here is copied to all of them unless Resilio
+is set to ignore it, so the repository holds only what is needed to build,
+configure, run, test, or document the application.
+
+| What | Where |
+| --- | --- |
+| Source, configuration, tests, documentation | Repository |
+| Small deliverables such as reports and diagrams | `output/<task-slug>/` (see `[FILE-01]`) |
+| Disposable files: scratch files, intermediate build output, throwaway test data, partial downloads | `/tmp/<project>/` |
+| AI models and weights | `/opt/ai/models/` |
+| AI/ML caches and downloaded data | `/opt/ai/temp/` |
+| Other files worth keeping: toolchains, virtual environments, large datasets, reusable build caches | `/opt/<project>/` |
+
+- [STORE-01] MUST NOT write build output, caches, virtual environments, AI
+  models, datasets, or other large or re-creatable files inside the repository,
+  even temporarily or when a sync or Git ignore rule covers them. The only
+  exception is the in-tree case in `[STORE-03]`.
+- [STORE-02] Use `/tmp` only for files that can be lost at any time; it may be
+  cleared on reboot. Use `/opt` for files that must persist.
+- [STORE-03] Before running a tool that writes to the working directory by
+  default, redirect its build, cache, and download paths with its own flag,
+  setting, or environment variable (for example, `HF_HOME` or `PIP_CACHE_DIR`).
+  If a tool only works in-tree (for example, `node_modules/`), run it on a copy
+  under `/tmp/<project>/` when practical; otherwise confirm first that
+  `.sync/IgnoreList` excludes the directory, and ask the user if it does not.
+- [STORE-04] `/tmp` and `/opt` are local to each machine and are not synced.
+  Code that depends on files there MUST make the path configurable, and create,
+  download, or clearly report anything missing. Never store the only copy of
+  something irreplaceable there.
+- [STORE-05] If `/opt` is not writable, request the needed permission or ask for
+  another location outside the repository. Never fall back to the repository.
+- [STORE-06] Remove your own `/tmp` files when the task is done. Report anything
+  left in `/opt`, with its path and approximate size. Do not move or delete
+  existing misplaced files unless asked; report them instead.
+- [STORE-07] Temporary files MUST NOT end up in the Resilio archive
+  (`.sync/Archive`). When a synced file is changed or deleted, other machines can
+  keep the old copy in their archive, so deleting a temporary file from the
+  repository does not fully remove it. Never create it there in the first place.
+- [STORE-08] The Resilio archive is meant to stay off and empty. Do not turn it
+  on, store files in it, or rely on it as a backup; use `[SAFE-04]` instead.
+- [STORE-09] `.sync/`, at the top of the synced folder, belongs to Resilio. Do not
+  change anything in it unless asked. Each machine has its own
+  `.sync/IgnoreList`, which is not synced, so an exclusion must be added on every
+  machine. `resilio-doctor.sh` manages those lists and the archive setting.
 
 ## Working Behavior
 
@@ -140,6 +189,39 @@ conflict.
 - [DEP-03] Do not update lockfiles, vendored code, or unrelated dependencies as
   a side effect.
 
+### Docker Helper Scripts
+
+When building an application, always create these four executable scripts next to
+its Docker Compose file:
+
+| Script | What it does |
+| --- | --- |
+| `start.sh` | Check that Docker and the required configuration are available, then build if needed and start every service. |
+| `stop.sh` | Stop and remove the application's containers. Keep volumes and data. |
+| `restart.sh` | Restart on the current versions and pick up local code and configuration changes. Never upgrade anything. |
+| `rebuild.sh` | Update everything the application needs (base images, language runtimes, frameworks, and packages) to the latest LTS version, then rebuild the images and restart. |
+
+- [DOCK-01] `rebuild.sh` uses the newest LTS release, or the newest stable
+  release when a project has no LTS line. Never use pre-releases. Write the exact
+  versions back to the Dockerfile, Compose file, manifests, and lockfiles, as
+  `[DEP-02]` requires.
+- [DOCK-02] `rebuild.sh` MUST list each current and new version before changing
+  anything, and ask before each major-version jump. Support `--dry-run` (change
+  nothing) and `--yes` (no prompts; skip major jumps). Keep databases on their
+  current major version unless the user confirms the jump and a data backup
+  exists.
+- [DOCK-03] `rebuild.sh` MUST back up the files it changes and keep the previous
+  images, build and test before replacing running containers, then check service
+  health. On failure, restore the previous version and exit nonzero.
+- [DOCK-04] All four scripts MUST work from any current directory, be safe to run
+  twice, affect only this application, and exit nonzero on failure. They MUST NOT
+  delete volumes or persistent data.
+- [DOCK-05] `rebuild.sh` is the approved upgrade path, so `[DEP-01]` and
+  `[DEP-03]` do not limit what it updates. Creating it is not permission to run
+  it: agents run it without `--dry-run` only when the user asks for an upgrade.
+- [DOCK-06] Document the four scripts in the application's README. If an existing
+  application lacks any of them, report it; add them only when asked.
+
 ## Verification
 
 - [TEST-01] After source changes, run the narrowest relevant automated tests,
@@ -155,6 +237,26 @@ conflict.
   environment is available. Capture before/after screenshots only when they
   materially help review.
 
+## Application Versioning
+
+Always increment the application's `x.y.z` version after a medium or large change:
+
+| Size | Examples | Version | From `1.4.2` |
+| --- | --- | --- | --- |
+| Small | Typo, comment, formatting, or documentation-only edit | No change | `1.4.2` |
+| Medium | Bug fix, small feature, behavior or configuration change, dependency update | `z` + 1 | `1.4.3` |
+| Large | New feature or page, redesign, database schema change, change across several components | `y` + 1, reset `z` to 0 | `1.5.0` |
+
+- [VER-01] Increment once per completed task, by its largest change, not once per
+  file or edit. With multiple agents, only the coordinator does it.
+- [VER-02] Change `x` only when the user asks. If a change breaks compatibility,
+  treat it as large and recommend a new `x` version to the user.
+- [VER-03] Keep the version in one place. Use the application's existing source
+  (for example, `VERSION` or `package.json`); if it has none, create a `VERSION`
+  file starting at `0.1.0`. Update any other place that must show the same number.
+- [VER-04] State the old and new version, and the size chosen, in the completion
+  report. When the size is unclear, choose medium.
+
 ## Files, Metadata, and Deliverables
 
 - [FILE-01] Production source and configuration stay in their canonical project
@@ -162,7 +264,8 @@ conflict.
   backups go under `output/<task-slug>/`.
 - [FILE-02] Do not add or update timestamps, version numbers, AI attribution, or
   embedded changelogs in every touched file. Update existing metadata only when
-  the project format requires it and the value semantically changed.
+  the project format requires it and the value semantically changed. This does
+  not apply to the application's own version, which follows `[VER-01]`.
 - [FILE-03] Never add comments to formats that do not support them. Do not alter
   binary, generated, vendored, data, or lock files solely for attribution.
 - [FILE-04] Create a README only for a reusable, deployable, or operational
@@ -191,6 +294,7 @@ conflict.
 Keep the final report concise and include:
 
 - Outcome and files changed
+- Old and new application version, when `[VER-01]` applies
 - Verification commands and results
 - Any remaining risks, skipped checks, or assumptions
 - Rollback guidance when required by `[SAFE-05]`
